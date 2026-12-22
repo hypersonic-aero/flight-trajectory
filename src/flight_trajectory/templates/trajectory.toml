@@ -1,0 +1,180 @@
+# flight-trajectory case file: every key, documented (written by `flight-trajectory init`)
+#
+# The case below is a generic glider launched east along the equator over the
+# rotating Earth, in US76. Run it with `flight-trajectory run` (reads
+# trajectory.toml) or `flight-trajectory run -c <file>`.
+#
+# Units are SI, angles in degrees. Unknown keys are errors. Only [vehicle] and
+# [initial] are required; every other key below shows its default unless its
+# comment says otherwise. Keys that are commented out are optional (no default
+# value) or belong to another model; remove the leading "#" to use them.
+# The docs page "Input reference" has the same keys as tables.
+
+# --------------------------------------------------
+# [meta]: free key-value pairs, kept in the result file with the case text
+# --------------------------------------------------
+[meta]
+# name of the case: the title of <stem>.dat, the label in plots and [meta] case
+# of the condition files
+name = "example glider"
+
+# --------------------------------------------------
+# [vehicle]: point mass of constant mass
+# --------------------------------------------------
+[vehicle]
+# mass m [kg] (required)
+mass = 1000.0
+# aerodynamic reference area A [m^2] (required)
+reference_area = 1.0
+# nose radius [m] (optional): written to the condition files' [meta], and their
+# lref if reference_length and [output] lref are not set
+nose_radius = 0.05
+# reference length [m] (optional): Reynolds number passed to the aero model, and
+# the condition files' lref if [output] lref is not set
+reference_length = 0.05
+# angle of attack alpha [deg], constant, passed to the aero model
+angle_of_attack = 0.0
+
+[vehicle.aero]
+# "constant" or "table"
+model = "constant"
+# constant model, either the ballistic coefficient B = m/(C_D A) [kg/m^2] and L/D
+# (default 0); then C_D = m/(B A) and C_L = (L/D) C_D ...
+ballistic_coefficient = 13000.0
+lift_to_drag = 2.6
+# ... or the coefficients C_D and C_L (default 0), instead of the two keys above:
+# drag_coefficient = 0.0769
+# lift_coefficient = 0.2
+# table model: C_L and C_D on a Mach x alpha grid (nested lists, [i][j] at
+# mach[i], alpha[j]), interpolated bilinearly and held at the table's edges:
+# model = "table"
+# mach = [5.0, 10.0, 20.0]
+# alpha = [0.0, 10.0]
+# lift_coefficient = [[0.0, 0.30], [0.0, 0.28], [0.0, 0.27]]
+# drag_coefficient = [[0.05, 0.12], [0.045, 0.11], [0.044, 0.105]]
+
+# --------------------------------------------------
+# [initial]: initial state
+# --------------------------------------------------
+[initial]
+# altitude H [m] (required)
+altitude = 80000.0
+# speed V relative to the rotating Earth [m/s] (required)
+speed = 6000.0
+# flight-path angle Gamma [deg] in [-90, 90], positive up (required)
+flight_path_angle = -1.0
+# heading psi [deg] from north, clockwise positive (90 = east); spherical models only
+heading = 90.0
+# latitude phi [deg] in [-90, 90]; spherical models only
+latitude = 0.0
+# longitude theta [deg], positive east; spherical models only
+longitude = 0.0
+# start time t0 [s]
+time = 0.0
+
+# --------------------------------------------------
+# [planet]: equations of motion and planet constants
+# --------------------------------------------------
+[planet]
+# "spherical-rotating", "spherical-nonrotating" or "flat-nonrotating"
+model = "spherical-rotating"
+# false sets g = 0 (gravity is inverse-square otherwise)
+gravity = true
+# radius R_p [m] (WGS 84 semi-major axis)
+radius = 6378137.0
+# gravitational parameter mu_E [m^3/s^2] (WGS 84)
+gravitational_parameter = 3.986004418e14
+# rotation rate Omega_E [rad/s] (WGS 84); used by the rotating model only
+rotation_rate = 7.292115e-5
+
+[planet.atmosphere]
+# "ussa76", "cira86", "exponential" or "none"
+model = "ussa76"
+# above the model's top (1000 km for US76, 120 km for CIRA86): "error" stops the
+# run, "vacuum" continues with zero density and pressure
+above_top = "error"
+# cira86 only: latitude [deg] (default 45) and month 1-12 (default 1)
+# latitude = 45.0
+# month = 1
+# exponential only, both required: rho_sl [kg/m^3] and scale height H_s [m]
+# density_sea_level = 1.225
+# scale_height = 7200.0
+
+# --------------------------------------------------
+# [control]: bank angle sigma, positive banking right
+# --------------------------------------------------
+[control]
+# "constant", "time" or "mach": what the bank angle depends on
+variable = "mach"
+# bank angle [deg]: one number for "constant", else one value per point
+bank = [20.0, 0.0, 0.0]
+# schedule breakpoints (time [s] or Mach), strictly increasing, same length as
+# bank; linear in between, held at the end values outside (not for "constant")
+points = [5.0, 10.0, 20.0]
+
+# --------------------------------------------------
+# [integrator]: scipy.integrate.solve_ivp settings
+# --------------------------------------------------
+[integrator]
+# "DOP853", "RK45", "RK23", "Radau", "BDF" or "LSODA" (default "DOP853")
+method = "DOP853"
+# relative tolerance (default 1e-10)
+rtol = 1e-9
+# absolute tolerance, scaled per state: lengths by R_E, speed by 1000 m/s,
+# angles by 1 rad, path-function integrals by their integral_scale (default 1e-10)
+atol = 1e-9
+# largest step [s] (optional, default unlimited)
+# max_step = 1.0
+# largest flight time [s]; the run then ends with termination "max_time"
+# (default 10000)
+max_time = 5000.0
+
+[integrator.events]
+# terminal events: each one stops the run when crossed
+# stop at ground impact, H = 0
+ground = true
+# stop when H falls through this value [m] (optional)
+altitude_floor = 15000.0
+# stop when H rises through this value [m] (optional)
+# altitude_ceiling = 200000.0
+# stop when V falls through this value [m/s]
+speed_floor = 1.0
+# stop when the Mach number falls through this value (optional)
+mach_floor = 3.0
+
+# --------------------------------------------------
+# [[path_functions]]: built-in quantities along the path, one entry each
+# --------------------------------------------------
+[[path_functions]]
+# "dynamic_pressure" [Pa], "deceleration_g" [-] (drag deceleration D/(m g0)) or "mach" [-]
+# Their values are history columns already (dynamic_pressure_pa, deceleration_g,
+# mach): a path function integrates them or stops on them.
+name = "dynamic_pressure"
+# carry its time integral as an extra state (column <name>_integral)
+integrate = true
+# magnitude of the integral, scales its absolute tolerance
+integral_scale = 1e8
+# stop when the value rises or falls through a threshold (optional)
+# stop_above = 100000.0
+# stop_below = 10.0
+# stop when the integral rises or falls through a threshold (optional; sets integrate)
+# integral_stop_above = 1e9
+# integral_stop_below = 0.0
+
+[[path_functions]]
+name = "deceleration_g"
+stop_above = 10.0
+
+# --------------------------------------------------
+# [output]: what the run writes
+# --------------------------------------------------
+[output]
+# time between the rows of the time history [s]; events and peaks add rows
+sample_interval = 2.0
+# outputs: "json" (<stem>.json, the result file, always written) and "dat"
+# (<stem>.dat, the time history as a plot-ready Tecplot file) (default ["json"]).
+# Points (flow-state condition folders) come from `flight-trajectory extract`.
+formats = ["json", "dat"]
+# lref of the condition files [m] (optional; default reference_length, else
+# nose_radius, else 1 m)
+# lref = 0.05

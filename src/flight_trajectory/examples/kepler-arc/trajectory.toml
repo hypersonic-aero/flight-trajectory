@@ -1,0 +1,41 @@
+# Vacuum ballistic arc (Kepler): 5 km/s at 30 deg from the surface back to it (verification case 3)
+#
+# Reference: the closed-form conic arc from the energy and angular-momentum
+# integrals of the equations of motion, derived in the docs page
+# "Verification" (TODO(ref): Bate, Mueller & White 1971, Ch. 6, is not in the
+# library); flight_trajectory.analytic.kepler_arc. For this arc: range angle
+# 0.4852 rad (3095 km), apogee 482.8 km at 393.9 s, back on the ground at
+# 787.8 s. The test suite checks the range angle to 1e-9 rad, the apogee to
+# 1 mm and the times to 1e-6 s.
+
+[meta]
+name = "kepler-arc"
+
+[vehicle]
+mass = 1000.0
+reference_area = 1.0
+[vehicle.aero]
+# no atmosphere: the aero model is never called
+ballistic_coefficient = 1000.0
+
+[initial]
+altitude = 0.0
+speed = 5000.0
+flight_path_angle = 30.0
+heading = 45.0
+latitude = 20.0
+
+[planet]
+model = "spherical-nonrotating"
+[planet.atmosphere]
+model = "none"
+
+[integrator]
+rtol = 1e-12
+atol = 1e-12
+max_time = 20000.0
+[integrator.events]
+ground = true
+
+[output]
+sample_interval = 5.0

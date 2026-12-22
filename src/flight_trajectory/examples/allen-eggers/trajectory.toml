@@ -1,0 +1,46 @@
+# Allen-Eggers ballistic entry: flat Earth, exponential atmosphere, no gravity, no lift (verification case 1)
+#
+# Reference: lecture notes Part I, Sec. "Ballistic Trajectories", eqs
+# allen_eggers_velocity and peak_deceleration; also allen_1958, p. 223-224.
+# With gravity off and no lift, Gamma stays constant and the equations of motion
+# are exactly the ones the closed form solves: V(H) = V_E exp(-rho_hat/2), and
+# the peak deceleration V_E^2 |sin Gamma_E| / (2 e H_s) = 491.5 m/s^2 at
+# V = V_E e^(-1/2) = 4549.0 m/s and H = 23.4 km. The test suite checks V(H) and
+# the peak to 1e-7 (flight_trajectory.analytic.allen_eggers_velocity,
+# allen_eggers_peak). The start at 250 km is outside the atmosphere for the
+# closed form (rho_hat < 1e-10).
+
+[meta]
+name = "allen-eggers"
+
+[vehicle]
+mass = 1000.0
+reference_area = 1.0
+[vehicle.aero]
+# B = m/(C_D A) [kg/m^2], no lift
+ballistic_coefficient = 1000.0
+lift_to_drag = 0.0
+
+[initial]
+altitude = 250000.0
+speed = 7500.0
+flight_path_angle = -20.0
+
+[planet]
+model = "flat-nonrotating"
+gravity = false
+[planet.atmosphere]
+model = "exponential"
+density_sea_level = 1.225
+scale_height = 7200.0
+
+[integrator]
+rtol = 1e-12
+atol = 1e-12
+max_time = 5000.0
+[integrator.events]
+ground = true
+speed_floor = 100.0
+
+[output]
+sample_interval = 1.0

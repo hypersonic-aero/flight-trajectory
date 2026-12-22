@@ -1,7 +1,7 @@
 site_name: flight-trajectory
 site_url: https://hypersonic-aero.github.io/flight-trajectory
 site_author: Christoph Hader
-site_description: Trajectory utilities for atmospheric and flight mechanics workflows.
+site_description: 3-DOF point-mass trajectories over a spherical, rotating Earth.
 
 repo_name: hypersonic-aero/flight-trajectory
 repo_url: https://github.com/hypersonic-aero/flight-trajectory
@@ -46,6 +46,11 @@ markdown_extensions:
       anchor_linenums: true
       linenums: true
   - pymdownx.superfences
+  - pymdownx.snippets:
+      base_path: ["."]
+      check_paths: true
+  - pymdownx.arithmatex:
+      generic: true
   - pymdownx.tabbed:
       alternate_style: true
   - admonition
@@ -56,10 +61,30 @@ markdown_extensions:
   - toc:
       permalink: true
 
+extra_javascript:
+  - javascripts/mathjax.js
+  - https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js
+
 nav:
   - Home: index.md
   - Installation: installation.md
   - User Guide:
     - user-guide/index.md
+    - Input reference: user-guide/input.md
+    - Result file: user-guide/result-file.md
+    - Plotting: user-guide/plot.md
+  - Models:
+    - Equations of motion: models/equations-of-motion.md
+    - Planet constants: models/constants.md
+    - Atmosphere: models/atmosphere.md
+    - Atmosphere along trajectories: models/atmosphere-trajectories.md
+    - Aerodynamics: models/aero.md
+    - Bank control: models/control.md
+    - Path functions: models/path-functions.md
+    - Integration and events: models/integration.md
+    - Analytic references: models/analytic.md
+  - Verification: verification.md
+  - Validation: validation.md
   - API Reference:
     - api/index.md
+  - References: references.md

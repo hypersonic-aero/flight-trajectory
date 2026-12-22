@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "flight-trajectory"
 dynamic = ["version"]
-description = "Trajectory utilities for atmospheric and flight mechanics workflows"
+description = "3-DOF point-mass trajectories over a spherical, rotating Earth"
 readme = "README.md"
 license = "GPL-3.0-or-later"
 license-files = ["LICENSE"]
@@ -27,15 +27,24 @@ keywords = ["trajectory", "flight-mechanics", "entry", "hypersonics", "aerospace
 
 dependencies = [
     "typer>=0.12.0",
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "pydantic>=2.0",
+    "flowstate>=0.9.0",
+    "atmosphere-models>=0.1.1",
+    "gas-models>=0.1.0",
 ]
 
 [project.optional-dependencies]
+# figures (flight-trajectory plot); the rest of the package works without it
+plot = [
+    "matplotlib>=3.8",
+]
 dev = [
+    "flight-trajectory[plot]",
     "pytest>=7.0",
     "pytest-cov>=4.0",
     "ruff>=0.1.0",
-]
-docs = [
     "zensical",
 ]
 
@@ -49,6 +58,10 @@ Documentation = "https://hypersonic-aero.github.io/flight-trajectory"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+# the init template and the example cases ship with the package
+[tool.setuptools.package-data]
+flight_trajectory = ["templates/*.toml", "examples/*/*.toml", "examples/*/*.dat", "examples/*/*.csv"]
 
 [tool.setuptools_scm]
 

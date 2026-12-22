@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 title: "flight-trajectory"
-abstract: "Trajectory utilities"
+abstract: "3-DOF point-mass trajectories over a spherical, rotating Earth"
 type: software
 authors:
   - family-names: "Hader"

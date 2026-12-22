@@ -1,0 +1,40 @@
+# Equilibrium glide: L/D 2.6 over a spherical, non-rotating Earth in US76 (verification case 2)
+#
+# Reference: lecture notes Part I, Sec. "Lifting and Gliding Trajectories", eqs
+# equilibrium_glide and glide_range. The glide starts at 6.5 km/s with Gamma = 0
+# at the equilibrium-glide altitude for that speed (52.9 km; from
+# flight_trajectory.analytic.equilibrium_glide_altitude), which starts a phugoid
+# that damps out. Between 5.0 and 2.0 km/s the test suite checks the altitude
+# against the equilibrium-glide altitude (within 200 m) and the ground distance
+# against eq glide_range (within 5 percent: the closed form neglects the
+# altitude against R_p and the gravity component along the path).
+
+[meta]
+name = "equilibrium-glide"
+
+[vehicle]
+mass = 1000.0
+reference_area = 1.0
+[vehicle.aero]
+# B = m/(C_D A) [kg/m^2] and L/D, constant
+ballistic_coefficient = 13000.0
+lift_to_drag = 2.6
+
+[initial]
+altitude = 52901.22284481896
+speed = 6500.0
+flight_path_angle = 0.0
+heading = 90.0
+
+[planet]
+model = "spherical-nonrotating"
+[planet.atmosphere]
+model = "ussa76"
+
+[integrator]
+rtol = 1e-10
+atol = 1e-10
+max_time = 8000.0
+
+[output]
+sample_interval = 5.0
