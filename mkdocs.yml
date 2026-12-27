@@ -73,6 +73,7 @@ nav:
     - Input reference: user-guide/input.md
     - Result file: user-guide/result-file.md
     - Plotting: user-guide/plot.md
+    - Tabulated trajectories: user-guide/tabulated.md
   - Models:
     - Equations of motion: models/equations-of-motion.md
     - Planet constants: models/constants.md
